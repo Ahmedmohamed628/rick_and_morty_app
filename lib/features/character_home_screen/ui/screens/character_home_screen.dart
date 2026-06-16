@@ -5,11 +5,12 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/routes.dart';
 import '../../../../core/constants/strings.dart';
+import '../../../../core/theme/theme_cubit/theme_cubit.dart';
 import '../../data/model/character_model.dart';
 import '../../logic/character_cubit/character_cubit.dart';
 import '../widgets/character_card.dart';
 import '../widgets/character_filter_bottom_sheet.dart';
-import '../widgets/search_bar_textField.dart';
+import '../widgets/search_bar_text_field.dart';
 import '../widgets/user_image.dart';
 
 // stateful widget because we need to listen to the scroll controller to implement pagination.
@@ -71,7 +72,9 @@ class _CharacterHomeScreenState extends State<CharacterHomeScreen> {
       onTap: () => FocusScope.of(context).unfocus(),
       // to hide the keyboard when tapping outside the search bar
       child: Scaffold(
-        backgroundColor: AppColors.primaryColor,
+        backgroundColor: Theme
+            .of(context)
+            .scaffoldBackgroundColor,
         appBar: _buildHomeScreenAppBar(context),
         body: BlocConsumer<CharacterCubit, CharacterState>(
           listener: (context, state) {
@@ -131,27 +134,37 @@ class _CharacterHomeScreenState extends State<CharacterHomeScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Hello',
-              style: TextStyle(
-                color: Colors.black45,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
+            Text('Hello', style: Theme
+                .of(context)
+                .textTheme
+                .bodySmall),
             SizedBox(height: 2),
-            Text(
-              appUserName,
-              style: TextStyle(
-                color: AppColors.userNameColor,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.2,
-              ),
-            ),
+            Text(appUserName, style: Theme
+                .of(context)
+                .textTheme
+                .bodyLarge),
           ],
         ),
-        actions: [UserImage(imageUrl: 'https://i.pravatar.cc/150?img=33')],
+        actions: [
+          BlocBuilder<ThemeCubit, ThemeState>(
+            builder: (context, state) {
+              return IconButton(
+                onPressed: () => context.read<ThemeCubit>().toggleTheme(),
+                icon: Icon(
+                  state.themeMode == ThemeMode.light
+                      ? Icons.dark_mode_outlined
+                      : Icons.light_mode_outlined,
+                ),
+                // Dynamically fetches the text color of the AppBar title from the current theme
+                // to apply it to the icon, ensuring automatic color switching between Light and Dark modes.
+                color: Theme
+                    .of(context)
+                    .appBarTheme
+                    .titleTextStyle
+                    ?.color,
+              );
+            },),
+          UserImage(imageUrl: 'https://i.pravatar.cc/150?img=33')],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(50),
           child: Padding(

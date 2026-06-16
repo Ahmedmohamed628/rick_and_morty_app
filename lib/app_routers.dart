@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'core/constants/routes.dart';
 import 'core/network/api_service.dart';
 import 'features/character_home_screen/data/character_api_service_modified.dart';

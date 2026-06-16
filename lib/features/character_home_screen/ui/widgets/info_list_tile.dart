@@ -17,28 +17,30 @@ class InfoListTile extends StatelessWidget {
     return Row(
       children: [
         CircleAvatar(
-          backgroundColor: Colors.deepPurple[50],
+          backgroundColor: Theme
+              .of(context)
+              .primaryColor
+              .withOpacity(0.2),
           radius: 20,
-          child: Icon(icon, color: Colors.deepPurple, size: 20),
+          child: Icon(icon, color: Theme
+              .of(context)
+              .primaryColor, size: 20),
         ),
         const SizedBox(width: 14),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: const TextStyle(color: Colors.black45, fontSize: 12),
-            ),
+            Text(title, style: Theme
+                .of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(fontSize: 12)),
             const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: const TextStyle(
-                color: Colors.black87,
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            Text(subtitle, style: Theme
+                .of(context)
+                .textTheme
+                .bodyLarge
+                ?.copyWith(fontSize: 15),),
           ],
         ),
       ],

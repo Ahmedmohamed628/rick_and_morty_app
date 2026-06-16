@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/constants/app_colors.dart';
 import '../../data/model/character_model.dart';
 import '../widgets/character_episodes_list.dart';
 import '../widgets/info_card.dart';
@@ -25,9 +26,10 @@ class CharacterDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusColor = _getStatusColor(character.status);
-
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme
+          .of(context)
+          .scaffoldBackgroundColor,
       body: CustomScrollView(
         slivers: [
           //1- appbar with animation with scroll
@@ -36,81 +38,78 @@ class CharacterDetailsScreen extends StatelessWidget {
             pinned: true,
             //fixed appbar after scrolling
             elevation: 0,
-            backgroundColor: Colors.deepPurple,
-            iconTheme: const IconThemeData(color: Colors.white),
+            backgroundColor: Theme
+                .of(context)
+                .scaffoldBackgroundColor,
+            iconTheme: IconThemeData(color: AppColors.lightSurface),
             flexibleSpace: FlexibleSpaceBar(
               titlePadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 16,
-              ),
+                horizontal: 16, vertical: 16,),
               centerTitle: false,
               title: Text(
                 character.name,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black45,
-                      blurRadius: 6,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
+                style: Theme
+                    .of(context)
+                    .textTheme
+                    .bodyLarge
+                    ?.copyWith(fontSize: 20, color: AppColors.lightSurface,
+                    shadows: const [
+                      Shadow(color: Colors.black45,
+                          blurRadius: 6,
+                          offset: Offset(0, 2)),
+                    ]),
               ),
-              background: LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints constraints) {
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      // image with hero animation
-                      Hero(
-                        tag: character.id,
-                        child: CachedNetworkImage(
-                          imageUrl: character.image,
-                          fit: BoxFit.cover,
-                          // fadeInDuration: const Duration(milliseconds: 300),
-                          imageBuilder:
-                              (context, imageProvider) => Container(
-                                decoration: BoxDecoration(
-                                  image: DecorationImage(
-                                    image: imageProvider,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // image with hero animation
+                  Hero(
+                    tag: character.id,
+                    child: CachedNetworkImage(
+                      imageUrl: character.image,
+                      fit: BoxFit.cover,
+                      imageBuilder: (context, imageProvider) =>
+                          Container(
+                            decoration: BoxDecoration(
+                              image: DecorationImage(
+                                image: imageProvider,
+                                fit: BoxFit.cover,
                               ),
-                          placeholder:
-                              (context, url) => Container(
-                                width: double.infinity,
-                                height: double.infinity,
-                                color: Colors.grey[200],
-                              ),
-                          errorWidget:
-                              (context, url, error) => Container(
-                                color: Colors.grey[100],
-                                child: Icon(
-                                  Icons.broken_image_outlined,
-                                  color: Colors.grey[400],
-                                  size: 40,
-                                ),
-                              ),
-                        ),
-                      ),
-                      // black gradient overlay for better text visibility whatever the image colors are
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Colors.transparent, Colors.black87],
-                            stops: [0.6, 1.0],
+                            ),
                           ),
-                        ),
+                      placeholder: (context, url) =>
+                          Container(
+                            width: double.infinity,
+                            height: double.infinity,
+                            color: Theme
+                                .of(context)
+                                .scaffoldBackgroundColor
+                                .withOpacity(0.3),),
+                      errorWidget: (context, url, error) =>
+                          Container(
+                            color: Theme
+                                .of(context)
+                                .scaffoldBackgroundColor
+                                .withOpacity(0.2),
+                            child: Icon(
+                              Icons.broken_image_outlined, color: Theme
+                                .of(context)
+                                .hintColor, size: 40,),
+                          ),
+                    ),
+                  ),
+                  // black gradient overlay for better text visibility whatever the image colors are
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Colors.black87],
+                        stops: [0.6, 1.0],
                       ),
-                    ],
-                  );
-                },
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -141,7 +140,7 @@ class _CharacterDetailsBody extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // (Status & Species)
-            _buildSectionTitle('Core Information'),
+            _buildSectionTitle(context, 'Core Information'),
             const SizedBox(height: 10),
             Row(
               children: [
@@ -159,7 +158,9 @@ class _CharacterDetailsBody extends StatelessWidget {
                     title: 'Species',
                     value: character.species,
                     icon: Icons.fingerprint_rounded,
-                    iconColor: Colors.deepPurple,
+                      iconColor: Theme
+                          .of(context)
+                          .primaryColor
                   ),
                 ),
               ],
@@ -179,17 +180,21 @@ class _CharacterDetailsBody extends StatelessWidget {
                             : character.gender.toLowerCase() == 'female'
                             ? Icons.female_rounded
                             : Icons.wc_rounded,
-                    iconColor: Colors.blue,
+                      iconColor: Theme
+                          .of(context)
+                          .primaryColor
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: InfoCard(
                     title: 'Type',
-                    value:
-                        character.type.isEmpty ? 'Normal Type' : character.type,
+                      value: character.type.isEmpty ? 'Normal Type' : character
+                          .type,
                     icon: Icons.bubble_chart_rounded,
-                    iconColor: Colors.orange,
+                      iconColor: Theme
+                          .of(context)
+                          .primaryColor
                   ),
                 ),
               ],
@@ -197,15 +202,20 @@ class _CharacterDetailsBody extends StatelessWidget {
             const SizedBox(height: 25),
 
             // (زي الـ Origin أو الـ Location)
-            _buildSectionTitle('Origin & Location'),
+            _buildSectionTitle(context, 'Origin & Location'),
             const SizedBox(height: 10),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme
+                    .of(context)
+                    .cardTheme
+                    .color,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey[200]!),
+                border: Border.all(color: Theme
+                    .of(context)
+                    .hintColor),
               ),
               child: Column(
                 children: [
@@ -214,7 +224,9 @@ class _CharacterDetailsBody extends StatelessWidget {
                     subtitle: character.origin.name,
                     icon: Icons.public,
                   ),
-                  const Divider(height: 24, thickness: 0.5),
+                  Divider(height: 24, thickness: 0.5, color: Theme
+                      .of(context)
+                      .hintColor,),
                   InfoListTile(
                     title: 'Current Location',
                     subtitle: character.location.name,
@@ -224,7 +236,7 @@ class _CharacterDetailsBody extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 30),
-            _buildSectionTitle('Featured Episodes'),
+            _buildSectionTitle(context, 'Featured Episodes'),
             const SizedBox(height: 12),
             CharacterEpisodesList(episodesUrls: character.episode),
           ],
@@ -234,15 +246,12 @@ class _CharacterDetailsBody extends StatelessWidget {
   }
 
   //widget for section titles like "Core Information", "Origin & Location", "Featured Episodes"
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(BuildContext context, String title) {
     return Text(
-      title,
-      style: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
-        color: Colors.black45,
-        letterSpacing: 0.5,
-      ),
+        title, style: Theme
+        .of(context)
+        .textTheme
+        .bodyLarge
     );
   }
 }
