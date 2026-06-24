@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lottie/lottie.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/routes.dart';
@@ -81,7 +82,9 @@ class _CharacterHomeScreenState extends State<CharacterHomeScreen> {
             if (state is CharacterFailureState) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('❌ ${state.errorMessage}'),
+                  content: Text('❌ ${state.errorMessage}',
+                    style: TextStyle(color: AppColors.lightSurface),
+                  ),
                   backgroundColor: AppColors.redColor,
                 ),
               );
@@ -99,14 +102,22 @@ class _CharacterHomeScreenState extends State<CharacterHomeScreen> {
                 state is CharacterPaginationLoadingState;
 
             if (!isFirstPageLoading && characters.isEmpty) {
-              return const Center(
-                child: Text(
-                  'No characters found 😢 \n Please check your internet connection.',
-                  style: TextStyle(
-                    color: Colors.black45,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Lottie.asset('assets/lottie/no_internet.json', width: 250,
+                      height: 250,
+                      fit: BoxFit.contain,),
+                    Text(
+                        'No characters found 😢 \n Please check your internet connection.',
+                        textAlign: TextAlign.center,
+                        style: Theme
+                            .of(context)
+                            .textTheme
+                            .bodyLarge
+                    ),
+                  ],
                 ),
               );
             }
@@ -237,10 +248,8 @@ class _CharactersGrid extends StatelessWidget {
             child: GridView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               controller: scrollController,
-              itemCount:
-                  isFirstPageLoading
-                      ? 6
-                      : characters.length + (isPaginationLoading ? 2 : 0),
+              itemCount: isFirstPageLoading ? 6 : characters.length +
+                  (isPaginationLoading ? 2 : 0),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 mainAxisSpacing: 10,

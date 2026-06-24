@@ -30,7 +30,6 @@ class _CharacterFilterBottomSheetState
   @override
   void initState() {
     super.initState();
-    //  بنقرأ الحالات الحالية المتسيفة في الكيوبت عشان لو اليوزر كان مفلتر قبل كدة نثبتها له في الـ UI
     // reading the current selections from the cubit to pre-fill the UI if the user had previously applied filters.
     final cubit = context.read<CharacterCubit>();
     selectedStatus = cubit.currentStatus;
