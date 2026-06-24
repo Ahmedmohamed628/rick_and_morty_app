@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/constants/app_colors.dart';
 
 class SearchBarTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
@@ -14,15 +15,20 @@ class SearchBarTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme
+        .of(context)
+        .brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        // خلفية بيضاء شيك تظهر وسط الـ grey[50] بتاع الشاشة
+        color: isDarkMode ? Theme
+            .of(context)
+            .cardTheme
+            .color : AppColors.lightSurface,
         borderRadius: BorderRadius.circular(16),
-        // حواف دائرية مودرن
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04), // ظل ناعم وخفيف جداً
+            color: Colors.black.withOpacity(isDarkMode ? 0.2 : 0.04),
+            // in darkMode we reduce the shadow opacity to make it look better
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -31,37 +37,40 @@ class SearchBarTextField extends StatelessWidget {
       child: TextField(
         controller: controller,
         onChanged: onChanged,
-        style: const TextStyle(color: Colors.black87, fontSize: 15),
+        style: Theme
+            .of(context)
+            .textTheme
+            .bodyMedium,
         decoration: InputDecoration(
           hintText: 'Search for characters...',
-          hintStyle: const TextStyle(color: Colors.black38, fontSize: 14),
-          // أيقونة البحث على الشمال
-          prefixIcon: const Icon(
-            Icons.search_rounded,
-            color: Colors.black45,
-            size: 22,
-          ),
-          // زرار الفلترة الشيك على اليمين
+          hintStyle: TextStyle(color: Theme
+              .of(context)
+              .hintColor, fontSize: 14),
+          // search icon
+          prefixIcon: Icon(Icons.search_rounded, color: Theme
+              .of(context)
+              .hintColor, size: 22,),
+
+          // filtering button
           suffixIcon: Padding(
             padding: const EdgeInsets.only(right: 6.0),
             child: IconButton(
-              icon: const Icon(
-                Icons.tune_rounded, // شكل أيقونة الفلاتر المودرن
-                color: Colors.deepPurple,
-                size: 22,
-              ),
+              icon: Icon(Icons.tune_rounded, color: Theme
+                  .of(context)
+                  .primaryColor, size: 22,),
               onPressed: onFilterTap,
             ),
           ),
-          // البوردر في الحالة العادية (رمادي خفيف ناعم)
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide(color: Colors.grey[200]!, width: 1),
+            borderSide: BorderSide(color: Colors.transparent, width: 1),
           ),
-          // البوردر لما المستخدم يضغط على الـ TextField ويبدأ يكتب
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: Colors.deepPurple, width: 1.5),
+            borderSide: BorderSide(
+                color: isDarkMode ? AppColors.primaryColor : Theme
+                    .of(context)
+                    .primaryColor, width: 1.5),
           ),
           contentPadding: const EdgeInsets.symmetric(vertical: 16),
         ),

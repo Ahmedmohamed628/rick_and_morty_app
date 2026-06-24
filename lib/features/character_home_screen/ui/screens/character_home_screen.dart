@@ -1,15 +1,17 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lottie/lottie.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/routes.dart';
 import '../../../../core/constants/strings.dart';
+import '../../../../core/theme/theme_cubit/theme_cubit.dart';
 import '../../data/model/character_model.dart';
 import '../../logic/character_cubit/character_cubit.dart';
 import '../widgets/character_card.dart';
 import '../widgets/character_filter_bottom_sheet.dart';
-import '../widgets/search_bar_textField.dart';
+import '../widgets/search_bar_text_field.dart';
 import '../widgets/user_image.dart';
 
 // stateful widget because we need to listen to the scroll controller to implement pagination.
@@ -71,14 +73,18 @@ class _CharacterHomeScreenState extends State<CharacterHomeScreen> {
       onTap: () => FocusScope.of(context).unfocus(),
       // to hide the keyboard when tapping outside the search bar
       child: Scaffold(
-        backgroundColor: AppColors.primaryColor,
+        backgroundColor: Theme
+            .of(context)
+            .scaffoldBackgroundColor,
         appBar: _buildHomeScreenAppBar(context),
         body: BlocConsumer<CharacterCubit, CharacterState>(
           listener: (context, state) {
             if (state is CharacterFailureState) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('❌ ${state.errorMessage}'),
+                  content: Text('❌ ${state.errorMessage}',
+                    style: TextStyle(color: AppColors.lightSurface),
+                  ),
                   backgroundColor: AppColors.redColor,
                 ),
               );
@@ -96,14 +102,22 @@ class _CharacterHomeScreenState extends State<CharacterHomeScreen> {
                 state is CharacterPaginationLoadingState;
 
             if (!isFirstPageLoading && characters.isEmpty) {
-              return const Center(
-                child: Text(
-                  'No characters found 😢 \n Please check your internet connection.',
-                  style: TextStyle(
-                    color: Colors.black45,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Lottie.asset('assets/lottie/no_internet.json', width: 250,
+                      height: 250,
+                      fit: BoxFit.contain,),
+                    Text(
+                        'No characters found 😢 \n Please check your internet connection.',
+                        textAlign: TextAlign.center,
+                        style: Theme
+                            .of(context)
+                            .textTheme
+                            .bodyLarge
+                    ),
+                  ],
                 ),
               );
             }
@@ -131,27 +145,37 @@ class _CharacterHomeScreenState extends State<CharacterHomeScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Hello',
-              style: TextStyle(
-                color: Colors.black45,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
+            Text('Hello', style: Theme
+                .of(context)
+                .textTheme
+                .bodySmall),
             SizedBox(height: 2),
-            Text(
-              appUserName,
-              style: TextStyle(
-                color: AppColors.userNameColor,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.2,
-              ),
-            ),
+            Text(appUserName, style: Theme
+                .of(context)
+                .textTheme
+                .bodyLarge),
           ],
         ),
-        actions: [UserImage(imageUrl: 'https://i.pravatar.cc/150?img=33')],
+        actions: [
+          BlocBuilder<ThemeCubit, ThemeState>(
+            builder: (context, state) {
+              return IconButton(
+                onPressed: () => context.read<ThemeCubit>().toggleTheme(),
+                icon: Icon(
+                  state.themeMode == ThemeMode.light
+                      ? Icons.dark_mode_outlined
+                      : Icons.light_mode_outlined,
+                ),
+                // Dynamically fetches the text color of the AppBar title from the current theme
+                // to apply it to the icon, ensuring automatic color switching between Light and Dark modes.
+                color: Theme
+                    .of(context)
+                    .appBarTheme
+                    .titleTextStyle
+                    ?.color,
+              );
+            },),
+          UserImage(imageUrl: 'https://i.pravatar.cc/150?img=33')],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(50),
           child: Padding(
@@ -224,10 +248,8 @@ class _CharactersGrid extends StatelessWidget {
             child: GridView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               controller: scrollController,
-              itemCount:
-                  isFirstPageLoading
-                      ? 6
-                      : characters.length + (isPaginationLoading ? 2 : 0),
+              itemCount: isFirstPageLoading ? 6 : characters.length +
+                  (isPaginationLoading ? 2 : 0),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 mainAxisSpacing: 10,

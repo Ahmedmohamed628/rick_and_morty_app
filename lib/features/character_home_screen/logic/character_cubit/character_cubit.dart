@@ -12,38 +12,14 @@ class CharacterCubit extends Cubit<CharacterState> {
   CharacterCubit(this._characterRepository)
     : super(const CharacterInitialState()) {
     // Listening to live network changes (WiFi / Mobile Data / None).
-    // فتح الرادار المستمع لتغيرات الشبكة لحظة بلحظة.
-    // 📡 بنراقب النت أول ما الكيوبت يتخلق
+    // listen to the internet status (connected or not) after cubit creation.
     _connectivitySubscription = _connectivity.onConnectivityChanged.listen((
       List<ConnectivityResult> results,
     ) {
-      // If internet returns, and we were locked on error, and we have loaded old data.
-      // لو النت رجع، وإحنا كنا قافلين الحنفية بسبب إيرور سابق، والشاشة فيها داتا قديمة أصلاً.
-      // لو النت رجع (WiFi أو موبايل داتا) وإحنا كنا واقفين على إيرور وفي منطقة الـ Pagination
-      //هل لستة الشبكات الحالية(result) فيها إن النت قاطع؟ لو النت قاطع بترجع true لو مش قاطع (فيه wifi/data) بترجع false
-      // is internet lost? true if no wifi or mobile data, false if there is wifi or mobile data
-      //todo: old condition for auto request after internet returns (pagination case only)
-      // if (!results.contains(ConnectivityResult.none) && isNetworkErrorLocked && allCharactersList.isNotEmpty) {
-      //   isNetworkErrorLocked = false; // Unlock the safety flag (افتح قفل الأمان)
-      //   getCharactersFunction(); // Auto-request the next page immediately (اطلب الصفحة الجديدة فوراً أوتوماتيك)
-      // }
-
-      //todo: new condition for auto request after internet returns (pagination case or first page error case)
-      // 1. الحارس الأول: تأكيد إن النت رجع فعلاً
-      // if (!results.contains(ConnectivityResult.none)) {
-      //
-      //   // 2. الشرط المركب: إما كنا في نص الـ Pagination والقفل مقفول، أو ده أول فتح للأبلكيشن واللستة فاضية خالص والـ state واقفة على إيرور
-      //   if ((isNetworkErrorLocked && allCharactersList.isNotEmpty) || (allCharactersList.isEmpty && state is CharacterFailureState)) {
-      //
-      //     isNetworkErrorLocked = false; // Unlock the safety flag
-      //     getCharactersFunction(); // Auto-request the next page or the first page immediately
-      //   }
-      // }
-
-      // 1. الحارس السريع: لو مفيش نت.. اخرج فوراً ومتكملش قراءة!
+      // 1- no internet? return and don't complete
       if (results.contains(ConnectivityResult.none)) return;
 
-      // 2. طالما عدى من الحارس اللي فوق، يبقى أكيد فيه نت.. شيك بقا على الـ States براحتك في سطر واحد
+      // 2- in case there is internet (connection returned), check on the states to get the data automatic
       if ((isNetworkErrorLocked && allCharactersList.isNotEmpty) ||
           (allCharactersList.isEmpty && state is CharacterFailureState)) {
         isNetworkErrorLocked = false; // Unlock the safety flag
@@ -52,34 +28,31 @@ class CharacterCubit extends Cubit<CharacterState> {
     });
   }
 
-  // --- CLEAN UP (تنظيف الميموري) ---
+  // --- memory clean up ---
   @override
   Future<void> close() {
-    // Cancel connectivity subscription to prevent memory leaks.
-    // قفل ماسورة المراقبة فوراً عند تدمير الكيوبت لحماية بطارية ورام الموبايل.
-    _connectivitySubscription?.cancel(); // 🛑 حماية من الـ Memory Leak
+    // Cancel connectivity subscription to prevent memory leaks (after cubit destruction => navigate to another screen).
+    _connectivitySubscription?.cancel(); // memory leak protection
     return super.close();
   }
 
-  // Instance from connectivity package to check network status.
-  // كائن من الباكيدج عشان نقدر نسأل الموبايل عن حالة الشبكة.
+  // instance from character repo.
   final CharacterRepository _characterRepository;
 
-  // Subscription to hold the live network stream and listen to changes.
-  // ماسورة الاشتراك اللي ماسكة البث المباشر للنت عشان نفضل مستمعين لتغييراته.
+  // Instance from connectivity package to check network status.
   final Connectivity _connectivity = Connectivity();
 
-  // Safety flag: if true, blocks scroll listener from sending redundant requests during errors.
-  // مفتاح الأمان: لو قيمته صح، بيقفل حنفية السكرول ومبيخليهوش يبعت ريكويستات تانية والنت قاطع.
+  // Subscription to hold the live network stream and listen to changes.
   StreamSubscription? _connectivitySubscription;
 
+  // Safety flag: if true, blocks scroll listener from sending multiple requests during errors.
   bool isNetworkErrorLocked = false;
   int currentPage = 1;
   List<CharacterModel> allCharactersList =
-      []; // المخزن الكبير اللي بنجمع فيه كل الصفحات
+      []; // the list that have all the characters (before & after pagination)
   bool isPageLoading = false; // to prevent multiple requests at the same time.
 
-  //// 👈 1. المخازن الجديدة اللي هتشيل حالة الفلترة الحالية جوه الكيوبت
+  //1- new variables that contain the current filtering status in cubit.
   String? currentName;
   String? currentStatus;
   String? currentSpecies;
@@ -105,7 +78,7 @@ class CharacterCubit extends Cubit<CharacterState> {
     //if user pressed on filtering button while the page is still loading, we allow the filtering request to be sent.
     if (isPageLoading && !isFilter) return;
 
-    // todo: 🔒 لو الحنفية مقفولة بسبب إيرور نت سابق، اخرج فوراً
+    // if there is previous internet issue return
     if (isNetworkErrorLocked && !isFilter) return;
 
     //3- at filtering, we reset the page number and the big list to start fresh with the new filter results.
@@ -113,8 +86,7 @@ class CharacterCubit extends Cubit<CharacterState> {
       currentPage = 1;
       allCharactersList.clear();
       isPageLoading = false;
-      isNetworkErrorLocked = false; // صفر القفل عند الفلترة :todo
-
+      isNetworkErrorLocked = false;
       currentName = name;
       currentStatus = status;
       currentSpecies = species;
@@ -151,14 +123,15 @@ class CharacterCubit extends Cubit<CharacterState> {
       (failure) {
         // failure case
         isPageLoading = false;
-        // 🔒 الريكويست فشل؟ اقفل الحنفية عشان الـ Scroll المزعج ميبعتش تاني todo
+        // request failed? => isNetworkErrorLocked = true, so the scroll won't send many requests
         isNetworkErrorLocked = true;
         emit(CharacterFailureState(errorMessage: failure.message));
       },
       (responseModel) {
         // success case
         isPageLoading = false;
-        isNetworkErrorLocked = false; // 👍 نجح؟ افتح الحنفية للمرة الجاية: todo
+        // in success => isNetworkErrorLocked = false, so we can send request to server asking for the next page
+        isNetworkErrorLocked = false;
         // taking the new characters from the response
         final newCharacters = responseModel.results;
 
